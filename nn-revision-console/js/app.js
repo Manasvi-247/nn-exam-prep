@@ -233,6 +233,25 @@ renderQuiz(BANK_MSQ, 'bank-msq', {val:'scoreValMSQ', ans:'ansValMSQ', tot:'totVa
 renderReveal(BANK_DESC, 'bank-desc');
 renderReveal(BANK_CODE, 'bank-code');
 
+/* ---------- theme toggle (light / dark) ---------- */
+(function(){
+  const btn=document.getElementById('themetoggle');
+  if(!btn) return;
+  const root=document.documentElement;
+  function sync(){
+    const light=root.getAttribute('data-theme')==='light';
+    btn.setAttribute('aria-pressed', String(light));
+    btn.title = light ? 'Switch to dark theme' : 'Switch to light theme';
+  }
+  btn.addEventListener('click',()=>{
+    const next = root.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try{ localStorage.setItem('nnTheme', next); }catch(e){}
+    sync();
+  });
+  sync();
+})();
+
 /* ---------- sidebar: toggle (mobile) + scroll-spy ---------- */
 (function(){
   const nav=document.getElementById('sidenav');

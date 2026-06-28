@@ -77,7 +77,18 @@ Make multi-selects mix correct + incorrect so they can't be solved by counting.
 
 That's it — refresh the page.
 
+## Light / dark theme
+The console ships in dark mode but has a **light mode**. Use the sun/moon button
+in the top-right corner to switch. On first load it follows your OS
+`prefers-color-scheme`, and your manual choice is remembered via `localStorage`
+(key `nnTheme`). Theming is driven entirely by CSS custom properties in
+`css/styles.css` — the dark palette lives in `:root`, the light palette in
+`:root[data-theme="light"]`, so adding/adjusting colors means editing those two
+blocks, not the component rules.
+
 ## Notes
-- No `localStorage`/`sessionStorage` is used (scores reset on refresh by design).
+- The only `localStorage` use is the theme choice (`nnTheme`); quiz scores still
+  reset on refresh by design. It's wrapped in `try/catch` so sandboxed embeds
+  that block storage degrade gracefully (theme just won't persist).
 - Engine functions (`toggle`, `renderQuiz`, `renderReveal`) are intentionally global
   because the HTML uses inline `onclick` handlers.

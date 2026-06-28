@@ -8,6 +8,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script>
+  /* Set theme before first paint to avoid a flash. Honours a saved choice,
+     else the OS preference, else defaults to dark. localStorage is wrapped
+     in try/catch because some sandboxed/embedded frames block it. */
+  (function(){
+    var saved=null;
+    try{saved=localStorage.getItem('nnTheme');}catch(e){}
+    var prefersLight=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;
+    var theme=saved||(prefersLight?'light':'dark');
+    document.documentElement.setAttribute('data-theme',theme);
+  })();
+</script>
 </head>
 <body>
 
@@ -15,6 +27,11 @@
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
 </button>
 <div class="navscrim" id="navscrim"></div>
+
+<button class="themetoggle" id="themetoggle" type="button" aria-label="Toggle light / dark theme">
+  <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>
+</button>
 
 <nav class="sidenav" id="sidenav" aria-label="Module navigation">
   <div class="brand">Neural Networks</div>
