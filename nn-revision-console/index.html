@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Networks — Revision Console · Part 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<button class="navtoggle" id="navtoggle" aria-label="Open module navigation" aria-expanded="false">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+<div class="navscrim" id="navscrim"></div>
+
+<nav class="sidenav" id="sidenav" aria-label="Module navigation">
+  <div class="brand">Neural Networks</div>
+  <div class="brandsub">Revision Console</div>
+
+  <button type="button" class="navlink modlink spy" data-target="m1"><span class="n">01</span>Introduction</button>
+  <button type="button" class="navlink sub spy" data-target="m1q">Self-test</button>
+
+  <button type="button" class="navlink modlink spy" data-target="m2"><span class="n">02</span>Why Deep Learning?</button>
+  <button type="button" class="navlink sub spy" data-target="m2q">Self-test</button>
+
+  <button type="button" class="navlink modlink spy" data-target="m3"><span class="n">03</span>Perceptron → MLP</button>
+  <button type="button" class="navlink sub spy" data-target="m3q">Self-test</button>
+
+  <button type="button" class="navlink modlink spy" data-target="m4"><span class="n">04</span>Regularization</button>
+  <button type="button" class="navlink sub spy" data-target="m4q">Self-test</button>
+
+  <button type="button" class="navlink modlink spy" data-target="m5"><span class="n">05</span>Init · Norm · Debug</button>
+  <button type="button" class="navlink sub spy" data-target="m5q">Self-test</button>
+
+  <button type="button" class="navlink modlink spy" data-target="bank"><span class="n">QB</span>Question Bank</button>
+  <button type="button" class="navlink sub spy" data-target="bankmcq">MCQ</button>
+  <button type="button" class="navlink sub spy" data-target="bankmsq">MSQ (select all)</button>
+  <button type="button" class="navlink sub spy" data-target="bankdesc">Descriptive</button>
+  <button type="button" class="navlink sub spy" data-target="bankcode">Python coding</button>
+
+  <hr>
+  <button type="button" class="navlink" data-target="top">↑ Back to top</button>
+</nav>
+
+
+<div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
+
+<div class="wrap">
+  <header id="top">
+    <svg class="net" viewBox="0 0 120 90" fill="none" aria-hidden="true">
+      
+      <g stroke="#34405c" stroke-width="1">
+        <line x1="14" y1="20" x2="60" y2="14"/><line x1="14" y1="20" x2="60" y2="45"/>
+        <line x1="14" y1="45" x2="60" y2="14"/><line x1="14" y1="45" x2="60" y2="45"/><line x1="14" y1="45" x2="60" y2="76"/>
+        <line x1="14" y1="70" x2="60" y2="45"/><line x1="14" y1="70" x2="60" y2="76"/>
+        <line x1="60" y1="14" x2="106" y2="32"/><line x1="60" y1="45" x2="106" y2="32"/>
+        <line x1="60" y1="45" x2="106" y2="58"/><line x1="60" y1="76" x2="106" y2="58"/>
+      </g>
+      <g fill="#22D3EE"><circle cx="14" cy="20" r="4"/><circle cx="14" cy="45" r="4"/><circle cx="14" cy="70" r="4"/></g>
+      <g fill="#7C5CFF"><circle cx="60" cy="14" r="4.5"/><circle cx="60" cy="45" r="4.5"/><circle cx="60" cy="76" r="4.5"/></g>
+      <g fill="#E6EAF2"><circle cx="106" cy="32" r="4"/><circle cx="106" cy="58" r="4"/></g>
+    </svg>
+    <div class="eyebrow"><span class="dot"></span> Revision Console · 5 Modules + Question Bank</div>
+    <h1>Neural Networks &amp;<br><span class="grad">Deep Learning</span></h1>
+    <p class="sub">Your full lecture set, rewritten so it actually makes sense — with every diagram, table and formula explained, then exam-style quizzes (single, multi-select and formula) built to trip you up. Tap any section to expand.</p>
+  </header>
+
+  <!-- ======== MODULE 1 ======== -->
+  <div class="modbar" id="m1">
+    <div class="mlabel">Module 1</div>
+    <h2>Introduction to Neural Networks</h2>
+    <p>The big-picture overview: why deep learning exists, how networks build features in layers, the famous CNN architectures, and where the field is going.</p>
+    <div class="src">// from your revision notes</div>
+  </div>
+
+  <!-- ======== NOTES ======== -->
+  <section id="notes">
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">01</span>
+        <h2>Why classical ML hits a wall</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>The feature-engineering problem</h3>
+        <p>Classical ML doesn't learn what's important on its own — <strong>a human decides which features matter</strong> and hand-designs them. This is called <span class="keyword">feature engineering</span>, and it carries a hidden assumption: that you already <em>know</em> which features are the right ones.</p>
+        <ul>
+          <li>For simple, structured data (a table of numbers) this is fine.</li>
+          <li>For <strong>complex data like images</strong> it falls apart — a hand-crafted feature can't keep up with all the variation: rotations, changes in scale, lighting, position, etc.</li>
+        </ul>
+        <div class="callout"><b>The core limit:</b> hand-designed features cannot capture every variation that real-world data (especially images) throws at them. You'd need to anticipate every transformation in advance — which is impossible.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">02</span>
+        <h2>Deep learning &amp; automatic feature learning</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>Let the network find the features</h3>
+        <p>Deep learning flips the classical approach: instead of designing features by hand, the network <strong>learns the important features itself</strong>. Raw data is fed straight into the neural network — no manual pre-processing of features needed.</p>
+        <h3>Universal Approximation Theorem</h3>
+        <p>This ability isn't just hopeful hand-waving — it's backed by the <span class="keyword">Universal Approximation Theorem</span>, which states that a neural network with <strong>enough neurons can approximate any continuous function</strong>.</p>
+        <div class="callout"><b>Plain meaning:</b> given enough capacity, a network can in principle represent whatever input→output mapping your problem needs — so it can <em>discover</em> the right features rather than being told them.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">03</span>
+        <h2>How networks build features in layers</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Neural networks work in <strong>layers</strong>, and each successive layer captures <strong>more complex features</strong> built from the simpler ones below it — a feature hierarchy.</p>
+        <ul>
+          <li><strong>Early layers</strong> → simple patterns: edges and corners.</li>
+          <li><strong>Later layers</strong> → complex structures: faces, objects, whole scenes.</li>
+        </ul>
+        <div class="callout"><b>Intuition:</b> edges combine into shapes, shapes combine into parts, parts combine into objects. Depth is what lets the network go from "pixels" to "that's a cat."</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">04</span>
+        <h2>Popular CNN architectures</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <div class="archrow">
+          <div class="arch"><span class="name">VGG-16</span> &nbsp;<span class="by">// OXFORD</span>
+            <p>A CNN known for its <strong>simplicity</strong> and its use of <strong>smaller receptive fields</strong> (small filters stacked deep).</p></div>
+          <div class="arch"><span class="name">Inception V3</span> &nbsp;<span class="by">// GOOGLE</span>
+            <p>A more <strong>complex architecture</strong> designed to capture more information <strong>efficiently</strong>.</p></div>
+          <div class="arch"><span class="name">ResNet</span> &nbsp;<span class="by">// MICROSOFT</span>
+            <p>Famous for <strong>residual connections</strong> (skip connections) that make it possible to train <strong>very deep networks</strong>.</p></div>
+        </div>
+        <div class="callout"><b>Memory hook:</b> <b>V</b>GG → Ox<b>f</b>ord (simple), <b>I</b>nception → Goog<b>l</b>e (efficient), <b>R</b>esNet → Mic<b>r</b>osoft (residuals, very deep).</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">05</span>
+        <h2>Why the math &amp; theory matter</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Understanding the math behind the components — <span class="keyword">activation functions</span> (ReLU, Sigmoid), <span class="keyword">dropout</span>, <span class="keyword">batch normalization</span> — is what lets you actually <strong>design and improve</strong> models rather than just running code.</p>
+        <h3>Transfer learning</h3>
+        <p><span class="keyword">Transfer learning</span> reuses knowledge from one domain in another: a model trained on general images can be <strong>fine-tuned</strong> for a specific task (e.g. medical imaging) <strong>without training from scratch</strong>.</p>
+        <div class="callout"><b>Why it's emphasized:</b> interviews and real AI work demand a solid theoretical foundation — coding alone isn't enough.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">06</span>
+        <h2>Architectures by data type</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>CNNs — spatial data (images)</h3>
+        <p>CNNs are built for <strong>spatial data</strong>, focusing on relationships between <strong>nearby pixels</strong>. Their convolutional layers <strong>reduce dimensionality while preserving spatial hierarchies</strong>.</p>
+        <h3>RNNs &amp; LSTMs — sequence data</h3>
+        <p>Tailored for <strong>sequences</strong> — language, audio, time-series — and tasks like translation, where order matters.</p>
+        <h3>Transformers &amp; attention</h3>
+        <p>Transformers use <span class="keyword">self-attention</span> to focus on the essential parts of an input sequence, letting the model <strong>understand context far better</strong> — the breakthrough behind modern AI.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">07</span>
+        <h2>Practical insights</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <ul>
+          <li>Practitioners rarely train from scratch — they take <strong>pre-trained models and fine-tune</strong> them, because full training is expensive and complex.</li>
+          <li>Theory is stressed in both academia and industry: real understanding beats mere code execution.</li>
+        </ul>
+      </div></div>
+    </div>
+
+  </section>
+
+  <!-- ======== QUIZ ======== -->
+  <div class="quiz-head" id="m1q">
+    <div class="eyebrow"><span class="dot"></span> Module 1 · Self-Test</div>
+    <h2>Exam-style MCQs</h2>
+    <p>No baby questions. Read every option fully before choosing.</p>
+  </div>
+
+  <div class="scorebar">
+    <div><b id="scoreVal">0</b><span>correct</span></div>
+    <div><b id="ansVal">0</b><span>answered</span></div>
+    <div><b id="totVal">0</b><span>total</span></div>
+  </div>
+
+  <div id="quiz"></div>
+
+
+  <!-- ======================================================= -->
+  <!-- ======== MODULE 2 — WHY DEEP LEARNING? ================ -->
+  <!-- ======================================================= -->
+  <div class="modbar" id="m2">
+    <div class="mlabel">Module 2</div>
+    <h2>Why Deep Learning?</h2>
+    <p>Hand-crafted features → universal approximation → representation learning → when deep learning actually wins. The full Week 1 lecture.</p>
+    <div class="src">// w1s1 · Priyansh Saxena · Scaler School of Technology</div>
+  </div>
+
+  <section class="notes">
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">01</span>
+        <h2>The challenge: three images, three problems</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Imagine three inputs: <strong>a handwritten digit</strong>, <strong>a photo of a cat</strong>, and <strong>a chest X-ray</strong>. The lecture asks one question: <em>how would you build features for each?</em></p>
+        <p>The uncomfortable answer is that each domain needs <strong>completely different expertise</strong> — a radiologist's intuition won't help you read handwriting. So the deeper question becomes: <strong>what if we didn't have to design features at all?</strong></p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">02</span>
+        <h2>The classical ML pipeline &amp; its bottleneck</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>The classical pipeline is a chain: <span class="keyword">Raw Data → Hand-Crafted Features → ML Model → Prediction</span>. The <strong>Hand-Crafted Features</strong> stage is the bottleneck. Three reasons:</p>
+        <ul>
+          <li>The quality of the model is <strong>bounded by the quality of the features</strong> — a great model on bad features still fails.</li>
+          <li>Feature design needs <strong>deep domain expertise and months of iteration</strong>.</li>
+          <li>Every new task means <strong>starting the feature pipeline from scratch</strong>.</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">03</span>
+        <h2>Feature engineering examples &amp; where they break</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>What hand-crafted features look like</h3>
+        <p>For <strong>images</strong>: count pixels in each region, measure colour histograms, detect edges by hand. For <strong>text &amp; audio</strong>: count how often each word appears, check for specific keywords, measure pitch and loudness. Every domain needs different features — and a human designs each one.</p>
+        <h3>Why they're brittle</h3>
+        <p>Features designed for one setting often fail when conditions change even slightly:</p>
+        <ul>
+          <li><strong>Shift or rotate</strong> an object in an image → many classical features break.</li>
+          <li>Each new domain (medical, satellite, audio) needs <strong>entirely new features</strong>.</li>
+          <li>Features designed for one task <strong>don't transfer</strong> to another.</li>
+          <li>As data complexity grows, <strong>the feature engineer becomes the bottleneck</strong>, not the algorithm.</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">04</span>
+        <h2>The scaling problem</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Plot <strong>performance vs. data size</strong> and the two approaches diverge. <strong>Classical ML plateaus</strong> — its fixed, hand-crafted features simply can't absorb more information once they're saturated. <strong>Deep learning keeps scaling</strong> — more data means better <em>learned</em> representations.</p>
+        <div class="callout"><b>Takeaway:</b> early on, classical ML can even be ahead. But past a certain data volume the curves cross and deep learning pulls away and keeps climbing.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">05</span>
+        <h2>Quiz checkpoint 1 (from the slides)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p><strong>Q. Why do raw pixel features fail for image classification?</strong><br>Raw pixels have <strong>no spatial structure</strong> — a one-pixel shift creates a completely different feature vector. They also lack invariance to rotation, scale and lighting.</p>
+        <p><strong>Q. "Adding more features always improves performance" — True or False?</strong><br><strong>False.</strong> More features can introduce noise, redundancy and the <span class="keyword">curse of dimensionality</span>. Without careful selection, extra features often <em>hurt</em> performance.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">06</span>
+        <h2>What if the model learned its own features?</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Replace the middle of the pipeline with a single block: <span class="keyword">Raw Data → Neural Network (learns features + mapping) → Prediction</span>.</p>
+        <ul>
+          <li><strong>No hand-crafted features</strong> — the network discovers what matters.</li>
+          <li>The <strong>same architecture</strong> can work on images, text and audio.</li>
+          <li>Features <strong>improve automatically</strong> as you add more data.</li>
+        </ul>
+        <p>Which raises the natural question: <em>but can a neural network really learn any function we need?</em></p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">07</span>
+        <h2>The Universal Approximation Theorem (UAT)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>Formal statement (Cybenko, 1989)</h3>
+        <div class="callout">A feedforward network with a <b>single hidden layer</b> containing a <b>finite number of neurons</b> can approximate <b>any continuous function</b> on a compact subset of <span class="var">ℝⁿ</span> to <b>arbitrary accuracy</b>.</div>
+        <p>Decoding the notation: <span class="var">ℝⁿ</span> just means an <em>n</em>-dimensional input space (n features). "Compact subset" means a bounded, closed region — not the whole infinite space. "Arbitrary accuracy" means you can get the error as small as you like.</p>
+        <h3>In plain English</h3>
+        <ul>
+          <li>Give me <em>any</em> smooth input-output relationship.</li>
+          <li>I can build a <strong>one-hidden-layer</strong> network that gets as close as you want.</li>
+          <li><strong>The catch:</strong> I may need a <em>lot</em> of neurons.</li>
+        </ul>
+        <p>So neural networks are <strong>universal function approximators</strong> — in principle they can represent any mapping you need.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">08</span>
+        <h2>The LEGO analogy &amp; UAT in action</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <ul>
+          <li>Each <strong>neuron is a single LEGO brick</strong> — it produces one simple shape (a bump or a step).</li>
+          <li>Stack enough bricks → you can build <strong>any shape</strong>.</li>
+          <li><strong>More neurons = more bricks = finer detail.</strong></li>
+          <li>The network <strong>learns</strong> which bricks to place and where.</li>
+        </ul>
+        <p>Visually: approximating a wiggly target curve with <span class="var">1 → 5 → 20 → 100</span> neurons gets progressively tighter. More neurons = better fit.</p>
+        <div class="callout"><b>Caveat:</b> the theorem guarantees <em>existence</em> — it says nothing about how to actually <b>find</b> the right configuration.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">09</span>
+        <h2>The catch &amp; the 23-year gap</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>What the UAT does <strong>NOT</strong> tell you:</p>
+        <ul>
+          <li><strong>How many neurons</strong> you need (could be astronomically large).</li>
+          <li><strong>How to train</strong> the network (no learning algorithm is guaranteed).</li>
+          <li><strong>How to generalize</strong> — fitting training data ≠ working on new data.</li>
+          <li><strong>How to choose</strong> the architecture (depth, width, activation).</li>
+        </ul>
+        <div class="callout"><b>The 23-year gap:</b> the UAT was proved in <b>1989</b>, but deep learning only took off in <b>2012</b>. What was missing? <b>Data</b> (ImageNet), <b>Compute</b> (GPUs), and <b>Training tricks</b> (ReLU, Dropout, BatchNorm).</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">10</span>
+        <h2>Representation learning: the big idea</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>A vision network builds a feature hierarchy from <strong>simple → complex</strong>, automatically:</p>
+        <ul>
+          <li><strong>Layer 1:</strong> edges, gradients</li>
+          <li><strong>Layer 2:</strong> textures, patterns</li>
+          <li><strong>Layer 3:</strong> parts (eyes, wheels, wings)</li>
+          <li><strong>Layers 4–5:</strong> objects (faces, cars, birds)</li>
+        </ul>
+        <h3>The same idea in audio</h3>
+        <p>Speech networks learn <span class="keyword">phonemes → syllables → words → meaning</span> across layers — exactly mirroring vision's <span class="keyword">edges → textures → objects</span>. Deep networks discover these hierarchical levels on their own.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">11</span>
+        <h2>What a CNN actually learns (VGG16)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>Early layers</h3>
+        <p>VGG16's first convolutional layer has <strong>64 filters, each 3 × 3 pixels</strong>. They detect <strong>edges, colour gradients and simple textures</strong>. Crucially these filters were <strong>discovered, not programmed</strong> — and they end up looking remarkably like hand-crafted <span class="keyword">Gabor filters</span>, except the network found them on its own.</p>
+        <h3>Deeper layers</h3>
+        <ul>
+          <li><strong>Layer 0 (input):</strong> raw pixels — no abstraction.</li>
+          <li><strong>Layer 7:</strong> edges combine into corners and contours.</li>
+          <li><strong>Layer 14:</strong> textures and repeating patterns emerge.</li>
+          <li><strong>Layer 28:</strong> class-specific parts (eyes, wheels, feathers).</li>
+        </ul>
+        <div class="callout"><b>Key insight:</b> early layers are <b>generic</b> — an airplane and a frog share the same edge detectors. Deep layers are <b>class-specific</b> — unique features per category. (This is exactly why transfer learning works.)</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">12</span>
+        <h2>The power of learned features</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th>Features</th><th>Model</th><th>Accuracy</th></tr>
+          <tr><td>Raw pixels</td><td>Logistic Regression</td><td>31%</td></tr>
+          <tr><td>Raw pixels</td><td>Random Forest</td><td>42%</td></tr>
+          <tr class="hot"><td>VGG features (pretrained)</td><td>Logistic Regression</td><td>84%</td></tr>
+        </table>
+        <p><strong>Same model. Same data. The only difference is better features.</strong> A <em>simple</em> classifier on top of learned features (84%) crushes a more <em>complex</em> classifier on raw data (42%). That is the whole point of representation learning.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">13</span>
+        <h2>When does DL beat classical ML? (and when not)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>The simple rule of thumb</h3>
+        <table class="ntable">
+          <tr><th></th><th>Structured data</th><th>Unstructured data</th></tr>
+          <tr><td><strong>Small data</strong></td><td>Classical ML wins</td><td>Either works</td></tr>
+          <tr><td><strong>Large data</strong></td><td>Classical or DL</td><td>DL wins ★</td></tr>
+        </table>
+        <p>Deep learning shines when you have <strong>lots of unstructured data</strong> (images, text, audio).</p>
+        <h3>When classical ML still wins</h3>
+        <ul>
+          <li><strong>Small tabular data</strong> — XGBoost / gradient-boosted trees are hard to beat on structured datasets with a few thousand rows.</li>
+          <li><strong>Interpretability required</strong> — finance and healthcare regulations may demand explainable models.</li>
+          <li><strong>Limited compute</strong> — DL needs GPUs; classical ML runs on a laptop CPU in seconds.</li>
+        </ul>
+        <div class="callout"><b>Bottom line:</b> deep learning is not always the answer. Choose the right tool for the problem.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">14</span>
+        <h2>The AlexNet moment (2012) &amp; what made it possible</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>At the ImageNet Large Scale Visual Recognition Challenge (ILSVRC), top-5 error dropped from <strong>26.2% → 16.4%</strong> — a roughly <strong>10-point leap in a single year</strong>.</p>
+        <ul>
+          <li>Previous winners used hand-crafted features (<span class="keyword">SIFT + Fisher Vectors</span>).</li>
+          <li>AlexNet was an <strong>8-layer CNN trained end-to-end on raw pixels</strong>.</li>
+          <li>Key ingredients: <strong>ReLU, Dropout, GPU training, data augmentation</strong>.</li>
+          <li>The gap was so large that <strong>every subsequent winner used deep learning</strong>.</li>
+        </ul>
+        <h3>The three enablers</h3>
+        <ul>
+          <li><strong>Data —</strong> ImageNet: 1.2 million labelled images across 1,000 classes; the first dataset big enough to train deep nets without catastrophic overfitting.</li>
+          <li><strong>Compute —</strong> GPUs (NVIDIA GTX 580, 3 GB VRAM); parallel matrix ops made training 10–50× faster than CPUs.</li>
+          <li><strong>Ideas —</strong> ReLU (faster training), Dropout (regularization), augmentation (more data from existing images).</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">15</span>
+        <h2>Course map &amp; architecture preview</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>The course runs: <span class="keyword">W1</span> Why DL + Perceptrons/MLPs · <span class="keyword">W2</span> Training (Backprop, Optimizers) · <span class="keyword">W3</span> Regularization · <span class="keyword">W4</span> CNNs · <span class="keyword">W5</span> CNN Architectures (AlexNet→ResNet) · <span class="keyword">W6</span> RNNs/LSTMs · <span class="keyword">W7</span> Seq2Seq &amp; Attention · <span class="keyword">W8</span> Transformers · <span class="keyword">W9</span> Generative Models (VAEs, GANs, Diffusion).</p>
+        <h3>The four architecture families</h3>
+        <ul>
+          <li><strong>CNNs</strong> — go-to for images; learn spatial hierarchies through local filters.</li>
+          <li><strong>RNNs</strong> — for sequences; process one time step at a time with memory of the past.</li>
+          <li><strong>Transformers</strong> — behind modern language models; use self-attention to process all tokens in parallel.</li>
+          <li><strong>Generative models</strong> — create new data: realistic images, music, text.</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">16</span>
+        <h2>Recap — 5 key takeaways</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <ul>
+          <li><strong>Hand-crafted features are the bottleneck</strong> in classical ML — they don't scale, don't transfer, and need deep domain expertise.</li>
+          <li><strong>The UAT</strong> guarantees networks can approximate any continuous function — but says nothing about how to train them.</li>
+          <li><strong>Representation learning</strong> means the network builds its own feature hierarchy, edges → objects, automatically.</li>
+          <li><strong>Deep learning wins</strong> with large amounts of unstructured data; classical ML still wins on small tabular problems.</li>
+          <li><strong>AlexNet (2012)</strong> was the tipping point — made possible by data (ImageNet), compute (GPUs) and ideas (ReLU, Dropout).</li>
+        </ul>
+      </div></div>
+    </div>
+
+  </section>
+
+  <div class="quiz-head" id="m2q">
+    <div class="eyebrow"><span class="dot"></span> Module 2 · Self-Test</div>
+    <h2>Exam-style MCQs</h2>
+    <p>2 single-correct · 3 multi-select · 2 formula/numerical. The longest option is never automatically the answer.</p>
+  </div>
+
+  <div class="scorebar">
+    <div><b id="scoreVal2">0</b><span>correct</span></div>
+    <div><b id="ansVal2">0</b><span>answered</span></div>
+    <div><b id="totVal2">0</b><span>total</span></div>
+  </div>
+
+  <div id="quiz2"></div>
+
+
+  <!-- ======================================================= -->
+  <!-- ======== MODULE 3 — PERCEPTRON TO THE MLP ============= -->
+  <!-- ======================================================= -->
+  <div class="modbar" id="m3">
+    <div class="mlabel">Module 3</div>
+    <h2>The Perceptron to the MLP</h2>
+    <p>The single neuron, activation functions, multi-layer perceptrons, the forward pass, and the XOR problem — the mechanics of how a network actually computes.</p>
+    <div class="src">// w2s1 · Priyansh Saxena · Scaler School of Technology</div>
+  </div>
+
+  <section class="notes">
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">01</span>
+        <h2>The biological inspiration</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>A real neuron (very simplified) <strong>receives</strong> electrical signals through dendrites, <strong>fires</strong> if the combined signal exceeds a threshold, and <strong>connects</strong> to thousands of other neurons via synapses.</p>
+        <div class="callout"><b>Important:</b> we are <b>not</b> modelling biology. We're borrowing one idea: <span class="var">weighted inputs → threshold → output</span>.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">02</span>
+        <h2>A neuron = weighted sum + activation</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>A neuron does two steps. First a <strong>weighted sum</strong>, then a <strong>non-linear activation</strong>:</p>
+        <div class="formula">ŷ = f( <span class="hl">w₁x₁ + w₂x₂ + b</span> )</div>
+        <p>Reading the formula: <span class="var">x₁, x₂</span> are inputs, <span class="var">w₁, w₂</span> are the weights that say how much each input matters, and <span class="var">b</span> is the bias (a constant offset). The two steps are:</p>
+        <div class="formula">1. weighted sum:  z = w₁x₁ + w₂x₂ + b
+2. activation:    ŷ = f(z)   <span class="hl">← the non-linear function</span></div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">03</span>
+        <h2>"You already know this" — it's logistic regression</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Put the two side by side:</p>
+        <div class="formula">Logistic regression:  P(y=1 | x) = σ(wᵀx + b)
+Single neuron:        ŷ        = σ(wᵀx + b)</div>
+        <p>Here <span class="var">wᵀx</span> is the dot product (the weighted sum written compactly), and <span class="var">σ</span> (sigmoid) squashes the result into (0, 1) so it reads as a probability.</p>
+        <div class="callout"><b>Key insight:</b> they're the <b>same thing</b>. A single neuron with sigmoid activation <em>is</em> logistic regression — so you already know neural networks.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">04</span>
+        <h2>A neuron as a decision boundary</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>A single neuron with 2 inputs draws a <strong>straight line</strong> in 2D — the set of points where the weighted sum equals zero:</p>
+        <div class="formula">w₁x₁ + w₂x₂ + b = 0</div>
+        <ul>
+          <li>Change the <strong>weights</strong> → the line <strong>rotates</strong>.</li>
+          <li>Change the <strong>bias</strong> → the line <strong>shifts</strong>.</li>
+        </ul>
+        <div class="callout"><b>Limitation:</b> if your data isn't linearly separable, a single neuron <b>cannot</b> help — it only ever draws ONE straight line.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">05</span>
+        <h2>Quiz checkpoint 1 (from the slides)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p><strong>Q. What does the bias term do?</strong><br>It <strong>shifts the decision boundary</strong>. Without a bias the boundary is forced through the origin; the bias lets it move to the right position — exactly like the intercept in a linear equation.</p>
+        <p><strong>Q. What boundary can a single neuron draw?</strong><br>A <strong>linear</strong> one: a straight line in 2D, a hyperplane in <em>n</em>D. It can only divide space with one flat boundary — it cannot curve or bend.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">06</span>
+        <h2>Why we need activation functions</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Without a non-linearity, stacking layers does <strong>nothing</strong>. Take two linear layers:</p>
+        <div class="formula">Layer 1:  h = W₁x + b₁
+Layer 2:  y = W₂h + b₂
+
+Substitute h into layer 2:
+y = W₂(W₁x + b₁) + b₂
+y = <span class="hl">(W₂W₁)</span>x + <span class="hl">(W₂b₁ + b₂)</span>
+      └ one matrix ┘   └ one bias ┘</div>
+        <p>So two linear layers collapse into a <strong>single</strong> linear layer: <span class="var">W₂W₁</span> is just one combined weight matrix and <span class="var">W₂b₁ + b₂</span> is one combined bias. Linear × linear = still linear, no matter how many layers you stack.</p>
+        <div class="callout"><b>Analogy:</b> stacking sheets of transparent glass doesn't make a lens — you need a <b>curved</b> surface. Activation functions are that curve: they add the non-linear "bend" that makes depth meaningful.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">07</span>
+        <h2>Sigmoid</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <div class="formula">σ(z) = 1 / (1 + e⁻ᶻ)</div>
+        <p>It takes any real number and squashes it into (0, 1) — large positive <span class="var">z</span> → near 1, large negative <span class="var">z</span> → near 0, and <span class="var">z = 0</span> → exactly 0.5.</p>
+        <p><strong>Pros:</strong> outputs in (0, 1), interpretable as a probability; smooth and differentiable everywhere.<br>
+        <strong>Cons:</strong> <span class="keyword">vanishing gradient</span> (for large |z| the gradient ≈ 0); not zero-centered (outputs always positive); slow convergence in hidden layers.</p>
+        <div class="callout">Today sigmoid is mostly used at the <b>output layer</b> for binary classification — not in hidden layers.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">08</span>
+        <h2>Tanh</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <div class="formula">tanh(z) = (eᶻ − e⁻ᶻ) / (eᶻ + e⁻ᶻ)</div>
+        <p>Same S-shape as sigmoid but squashed into (−1, 1) instead of (0, 1).</p>
+        <p><strong>Pros:</strong> <span class="keyword">zero-centered</span> (outputs in −1…1); stronger gradients than sigmoid near z = 0.<br>
+        <strong>Cons:</strong> still <strong>vanishes</strong> at the extremes (|z| ≫ 0); computationally heavier than ReLU.</p>
+        <div class="formula">Relationship to sigmoid:  tanh(z) = 2σ(2z) − 1</div>
+        <p>That identity is worth remembering — tanh is just a rescaled, re-centered sigmoid.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">09</span>
+        <h2>ReLU and its variants</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <div class="formula">ReLU(z) = max(0, z)</div>
+        <p>Dead simple: pass positive values through unchanged, clamp everything negative to 0.</p>
+        <ul>
+          <li><strong>No vanishing gradient for z &gt; 0</strong> (the gradient is exactly 1 there).</li>
+          <li><strong>Sparse activation</strong> — many neurons output 0, which is efficient.</li>
+          <li><strong>Dead neuron problem:</strong> if a neuron's z is always &lt; 0, its gradient stays 0 forever and it never recovers.</li>
+        </ul>
+        <h3>Variants that fix dead neurons</h3>
+        <div class="formula">LeakyReLU(z) = max(αz, z)   with small α (e.g. 0.01)
+ELU(z)       = smooth curve for z &lt; 0</div>
+        <p>LeakyReLU leaks a small slope for negatives so the gradient is never exactly 0; ELU uses a smooth curve below zero to the same end.</p>
+        <div class="callout"><b>Default choice:</b> ReLU is the default activation for hidden layers. Start with ReLU; switch only if needed.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">10</span>
+        <h2>Activation functions — side by side</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th></th><th>Sigmoid</th><th>Tanh</th><th>ReLU</th><th>LeakyReLU</th></tr>
+          <tr><td><strong>Range</strong></td><td>(0,1)</td><td>(−1,1)</td><td>[0,∞)</td><td>(−∞,∞)</td></tr>
+          <tr><td><strong>Zero-centered?</strong></td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+          <tr><td><strong>Gradient issue</strong></td><td>Vanishing</td><td>Vanishing</td><td>Dead neurons</td><td>None</td></tr>
+          <tr><td><strong>When to use</strong></td><td>Binary output</td><td>RNNs</td><td>Hidden layers</td><td>Hidden layers</td></tr>
+        </table>
+        <div class="callout"><b>Rule of thumb:</b> ReLU for hidden layers · Sigmoid for binary output · Softmax for multi-class output.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">11</span>
+        <h2>Quiz checkpoint 2 (from the slides)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p><strong>Q. Stack 10 linear layers with no activation between them — what happens?</strong><br>It <strong>collapses to a single linear layer</strong>: <span class="var">W₁₀···W₂W₁ = W′</span>, one matrix multiplication. Ten layers give no more power than one. Depth without non-linearity is meaningless.</p>
+        <p><strong>Q. Why ReLU over sigmoid in hidden layers?</strong><br><strong>No vanishing gradient + faster computation.</strong> Sigmoid gradients shrink toward 0 for large |z|; ReLU's gradient is 1 for z &gt; 0, it's just a comparison, and it converges much faster.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">12</span>
+        <h2>From one neuron to a layer to an MLP</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Put several neurons in parallel and 2 inputs feeding 4 neurons gives <strong>4 boundaries</strong> — each neuron has its own weights and draws its own decision line. <strong>A layer = many boundaries in parallel.</strong></p>
+        <p>Stack layers and you get a <span class="keyword">Multi-Layer Perceptron (MLP)</span>: Input → Hidden layer(s) → Output. Every neuron in one layer connects to every neuron in the next — this is called <strong>fully connected</strong>.</p>
+        <h3>What each added layer buys you</h3>
+        <ul>
+          <li><strong>1 layer</strong> → straight lines</li>
+          <li><strong>2 layers</strong> → convex shapes</li>
+          <li><strong>3+ layers</strong> → arbitrary shapes</li>
+        </ul>
+        <p>More layers → more complex decision boundaries → more powerful models.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">13</span>
+        <h2>MLP architecture choices</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <ul>
+          <li><strong>How many hidden layers?</strong> Start with 1–2. Add more only if underfitting.</li>
+          <li><strong>How many neurons per layer?</strong> Common: 32, 64, 128, 256 — powers of 2 for GPU efficiency.</li>
+          <li><strong>Which activation?</strong> ReLU for hidden layers; sigmoid (binary) or softmax (multi-class) for output.</li>
+          <li><strong>Is there a magic formula?</strong> No. Architecture design is mostly <strong>empirical</strong> — try, evaluate, adjust. (Systematic approaches come in Week 3.)</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">14</span>
+        <h2>The forward pass — worked example</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>With input <span class="var">[1, 2]</span>, two hidden neurons (ReLU) and one sigmoid output, the data flows through like this:</p>
+        <div class="formula">Hidden h₁:  z₁ = 0.5(1) + 0.3(2) + 0 = 1.1   →  ReLU(1.1) = 1.1
+Hidden h₂:  z₂ = 0.2(1) + 0.7(2) + 0 = 1.6   →  ReLU(1.6) = 1.6
+Output:     zₒ = 0.6(1.1) + 0.4(1.6) + 0 = 1.3 →  σ(1.3) ≈ <span class="hl">0.79</span></div>
+        <p>So input <span class="var">[1, 2]</span> → hidden <span class="var">[1.1, 1.6]</span> → output <span class="var">≈ 0.79</span>. Each step is the same recipe: multiply, add the bias, apply the activation.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">15</span>
+        <h2>The forward pass — matrix form</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>The exact same computation, written with matrices so a whole layer is one operation:</p>
+        <div class="formula">h = f( W⁽¹⁾x + b⁽¹⁾ )
+ŷ = g( w⁽²⁾·h + b⁽²⁾ )</div>
+        <p>Plugging in the numbers from the worked example:</p>
+        <div class="formula">h = ReLU( [0.5 0.3; 0.2 0.7]·[1; 2] + [0; 0] )
+  = ReLU( [1.1; 1.6] ) = [1.1; 1.6]
+
+ŷ = σ( [0.6 0.4]·[1.1; 1.6] ) = σ(1.3) ≈ 0.79</div>
+        <div class="callout"><b>Why matrices?</b> PyTorch does exactly this under the hood — <span class="var">nn.Linear</span> is a matrix multiply + bias. Understanding the math helps you debug and design networks.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">16</span>
+        <h2>The XOR problem &amp; why one neuron fails</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>XOR ("exclusive or") outputs 1 only when the inputs differ:</p>
+        <div class="formula">x₁  x₂ │ XOR
+ 0   0 │  0
+ 0   1 │  1
+ 1   0 │  1
+ 1   1 │  0</div>
+        <p>Plot those four points and the 1s sit on one diagonal, the 0s on the other. <strong>No single straight line can separate them</strong> — every possible line misclassifies at least one point.</p>
+        <div class="callout"><b>Historical impact:</b> XOR is <b>not linearly separable</b>. Minsky &amp; Papert proved a single neuron can't solve it in <b>1969</b> — and it nearly killed neural-network research.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">17</span>
+        <h2>Solving XOR with a hidden layer</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Two hidden neurons give you <strong>two lines</strong>, and the output neuron <strong>combines</strong> them to carve out the correct region. One neuron can't; two can. The classic construction is <span class="keyword">XOR = OR AND NAND</span>:</p>
+        <div class="formula">x₁ x₂ │ OR(h₁)  NAND(h₂) │ AND(ŷ) = XOR
+ 0  0 │   0       1     │     0
+ 0  1 │   1       1     │     1
+ 1  0 │   1       1     │     1
+ 1  1 │   1       0     │     0</div>
+        <p>The hidden layer (OR and NAND) re-maps the inputs; the output (AND) then separates them with a single line in that new space.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">18</span>
+        <h2>The bigger picture &amp; recap</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>XOR is a toy problem, but the lesson is universal:</p>
+        <ul>
+          <li><strong>Single neurons are limited</strong> — they only draw straight lines.</li>
+          <li><strong>Depth gives power</strong> — hidden layers transform the input space.</li>
+          <li><strong>Non-linearity is essential</strong> — without it, depth is meaningless.</li>
+        </ul>
+        <div class="callout"><b>Connecting to Module 2:</b> the hidden layer learns the right internal features so that XOR becomes linearly separable in the new space. That's representation learning again — networks learn their own representations.</div>
+        <h3>The historical 17-year gap</h3>
+        <p>Minsky &amp; Papert's XOR result (1969) stalled the field until MLPs trained with <strong>backpropagation</strong> arrived in <strong>1986</strong>. What was missing wasn't the architecture (add layers) but the <strong>training algorithm</strong>.</p>
+        <h3>5 key takeaways</h3>
+        <ul>
+          <li>Neuron = weighted sum + activation = logistic regression. The atom of deep learning.</li>
+          <li>Activation functions add non-linearity. Without them, stacking layers is useless.</li>
+          <li>MLPs stack layers to learn complex, non-linear decision boundaries.</li>
+          <li>Forward pass: multiply, add, activate, repeat.</li>
+          <li>XOR proves you need depth. One neuron fails; a hidden layer succeeds.</li>
+        </ul>
+      </div></div>
+    </div>
+
+  </section>
+
+  <div class="quiz-head" id="m3q">
+    <div class="eyebrow"><span class="dot"></span> Module 3 · Self-Test</div>
+    <h2>Exam-style MCQs</h2>
+    <p>2 single-correct · 3 multi-select · 2 formula. Compute the forward-pass questions by hand.</p>
+  </div>
+
+  <div class="scorebar">
+    <div><b id="scoreVal3">0</b><span>correct</span></div>
+    <div><b id="ansVal3">0</b><span>answered</span></div>
+    <div><b id="totVal3">0</b><span>total</span></div>
+  </div>
+
+  <div id="quiz3"></div>
+
+
+  <!-- ======================================================= -->
+  <!-- ======== MODULE 4 — REGULARIZATION (W3 · S1) ========== -->
+  <!-- ======================================================= -->
+  <div class="modbar" id="m4">
+    <div class="mlabel">Module 4 · Week 3 — Session 1 of 2</div>
+    <h2>Regularization for Deep Networks</h2>
+    <p>Why deep nets overfit by default, and the full toolkit that turns memorization into generalization: weight decay (L2), dropout, early stopping, data augmentation, and BatchNorm's regularizing side-effect.</p>
+    <div class="src">// w3s1 · Priyansh Saxena · Scaler School of Technology</div>
+  </div>
+
+  <section class="notes">
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">01</span>
+        <h2>The problem: memorization vs generalization</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Take the <strong>same architecture trained on the same data</strong> and you can land in one of two regimes — the only difference is regularization.</p>
+        <ul>
+          <li><strong>Model A (overfitting):</strong> train loss → 0, validation loss <em>diverges upward</em>, the network has memorized the training set.</li>
+          <li><strong>Model B (well-regularized):</strong> train loss decreases steadily, validation loss <em>tracks</em> train loss, the network generalizes to new data.</li>
+        </ul>
+        <p>Week 2 was <em>the How</em> (training): backprop computes gradients via the chain rule, loss functions measure error, optimizers (SGD, Adam) update weights. Week 3 is <em>the Art</em> (generalization): how do we stop a network memorizing, make it generalize, and prevent overfitting?</p>
+        <div class="callout"><b>Goal of the session:</b> learn every trick to get from Model A to Model B.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">02</span>
+        <h2>Why deep nets overfit — capacity ≫ data</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Modern networks carry far more parameters than there are training samples:</p>
+        <table class="ntable">
+          <tr><th>Model</th><th>Params</th><th>Dataset</th></tr>
+          <tr><td>ResNet-18</td><td>11M</td><td>CIFAR-10 (50K)</td></tr>
+          <tr><td>ResNet-50</td><td>25M</td><td>ImageNet (1.2M)</td></tr>
+          <tr><td>GPT-2</td><td>1.5B</td><td>WebText (40GB)</td></tr>
+        </table>
+        <p>For ResNet-18 on CIFAR-10 that is <span class="var">11M params ÷ 50K samples ≈ 220 parameters per sample</span> — enough free capacity to fit each example individually.</p>
+        <div class="callout"><b>Key insight:</b> when parameters ≫ data, the network can <b>memorize every training example perfectly</b>. Overfitting is the <em>default behavior</em> of deep networks — regularization is what holds it back.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">03</span>
+        <h2>Memorization is easy (Zhang et al., 2017)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Zhang et al. <strong>randomly shuffled ALL the labels</strong> in CIFAR-10 (cat → car, dog → plane, etc.) so there was no pattern left to learn. A standard deep network <strong>still reached zero training loss</strong>.</p>
+        <ul>
+          <li>It memorized 50,000 <em>random</em> label assignments.</li>
+          <li>No patterns existed — this was pure memorization.</li>
+          <li><strong>Implication:</strong> if a network can memorize noise, it can just as easily memorize the real data <em>plus</em> the noise in your dataset.</li>
+        </ul>
+        <div class="callout"><b>Takeaway:</b> deep networks have the capacity to fit <em>anything</em>. Regularization is what constrains them to learn <b>patterns</b> instead of memorizing.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">04</span>
+        <h2>Overfitting visually — the train/val gap</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Plot loss vs epochs and both curves drop together at first. At the <strong>sweet spot</strong>, validation loss bottoms out. After that, train loss keeps falling but validation loss climbs — the widening <strong>gap between train and val loss is overfitting</strong>.</p>
+        <div class="callout"><b>Diagnostic:</b> the gap between training and validation loss is your single most important signal. A growing gap = the model is memorizing rather than generalizing.</div>
+        <p><strong>From the slide quiz:</strong> Can a 1M-parameter network memorize 50K random labels? <strong>Yes</strong> — Zhang et al. proved it. And the <em>earliest</em> observable sign of overfitting is <strong>validation loss stops decreasing while training loss keeps dropping</strong>.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">05</span>
+        <h2>L2 regularization — penalize large weights</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Add a penalty term to the loss that grows when weights get large:</p>
+        <div class="formula">L<sub>total</sub> = <span class="hl">L<sub>original</sub></span> + λ · Σᵢ wᵢ²
+            <span class="hl">↑ fit the data</span>      ↑ keep weights small</div>
+        <p>Reading the formula: <span class="var">L<sub>original</sub></span> is your normal loss (the "fit the data" term). <span class="var">Σᵢ wᵢ²</span> sums the square of every weight — it is small when weights are small, large when they blow up. <span class="var">λ</span> (lambda) is a knob controlling how hard you push weights toward zero.</p>
+        <ul>
+          <li><span class="var">λ</span> typically ranges <strong>10⁻⁴ to 10⁻²</strong>.</li>
+          <li><strong>Small λ</strong> = mild regularization.</li>
+          <li><strong>Large λ</strong> = aggressive — risks <em>underfitting</em>.</li>
+        </ul>
+        <div class="callout"><b>You already know this:</b> it's the same idea as <b>Ridge Regression</b> from your ML course — the squared-weight penalty.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">06</span>
+        <h2>Intuition: a budget constraint</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>L2 forces the network to "spend" its weight budget wisely:</p>
+        <ul>
+          <li><strong>Without L2:</strong> a few weights become very large — the network "bets heavily" on specific features and is prone to memorization.</li>
+          <li><strong>With L2:</strong> all weights stay moderate, the network uses many features, and it becomes more robust and harder to overfit.</li>
+        </ul>
+        <div class="callout"><b>Analogy:</b> a diversified portfolio vs. betting everything on one stock. Spread the risk across many features instead of relying on a few.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">07</span>
+        <h2>Weight decay in SGD — why "decay"</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Start from the standard SGD update, then add the L2 penalty's gradient:</p>
+        <div class="formula">Standard SGD:   w ← w − η · ∇L
+With decay:     w ← <span class="hl">(1 − ηλ)</span> · w − η · ∇L
+                     ↑ decay factor</div>
+        <p>Reading it: <span class="var">η</span> is the learning rate, <span class="var">λ</span> the penalty strength, <span class="var">∇L</span> the usual gradient. The new factor <span class="var">(1 − ηλ)</span> is a number <em>slightly less than 1</em>. So before each gradient step, every weight is multiplied by it.</p>
+        <div class="callout"><b>Key observation:</b> every step shrinks the weights toward zero by a constant factor — they literally <b>decay</b> over time. That's why L2 is also called "weight decay."</div>
+        <div class="formula">In PyTorch:  optim.SGD(params, lr=0.01, <span class="hl">weight_decay=0.01</span>)</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">08</span>
+        <h2>Effect on decision boundaries</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Geometrically, large weights let a network draw a <strong>complex, wiggly</strong> boundary that snakes around individual points (memorization). Shrinking the weights with L2 produces a <strong>smooth</strong> boundary that captures the overall trend (generalization).</p>
+        <div class="callout"><b>One line:</b> L2 penalizes the <b>complexity of the boundary</b> → smoother decisions that generalize.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">09</span>
+        <h2>Gotcha: weight decay ≠ L2 in Adam → use AdamW</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <ul>
+          <li><strong>In SGD:</strong> weight decay and the L2 penalty are <em>mathematically equivalent</em> (the algebra above).</li>
+          <li><strong>In Adam:</strong> they are <em>not</em> the same — Adam's <strong>adaptive per-parameter scaling</strong> breaks the equivalence, so an "L2 penalty in the loss" gets rescaled differently from a true weight-decay step.</li>
+        </ul>
+        <div class="callout"><b>Solution — AdamW:</b> Adam with <em>decoupled</em> weight decay applies the decay directly to the weights, outside the adaptive update. <span class="var">optim.AdamW(params, lr=0.001, weight_decay=0.01)</span>. One letter of difference — always prefer AdamW.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">10</span>
+        <h2>Dropout — the concept</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p><span class="keyword">Dropout</span> definition: during <strong>each training forward pass</strong>, randomly set each neuron's output to zero with probability <span class="var">p</span>. A <strong>different random subset</strong> of neurons is dropped on every pass.</p>
+        <div class="callout"><b>The most famous deep-learning regularizer.</b> The key word is <em>training</em> — dropout is only active while learning, never at test time.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">11</span>
+        <h2>The team-project analogy &amp; co-adaptation</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Imagine a group project where, every meeting, 2 random team members don't show up:</p>
+        <ul>
+          <li>If anyone might be absent → <strong>everyone</strong> must understand the material.</li>
+          <li>Nobody can be the single point of failure.</li>
+          <li>Nobody can slack off while one person carries the work.</li>
+          <li>Result: a more <strong>robust team</strong> with distributed knowledge.</li>
+        </ul>
+        <div class="callout"><b>In neural-net terms:</b> dropout prevents <b>co-adaptation</b> — neurons can't rely on specific other neurons being present, so each feature must be <em>independently</em> useful.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">12</span>
+        <h2>Training vs inference (inverted dropout)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p><strong>Training mode:</strong> (1) drop neurons with probability <span class="var">p</span>, (2) scale the survivors by <span class="var">1/(1−p)</span>, (3) use a different random mask every forward pass.</p>
+        <p><strong>Inference mode:</strong> (1) use all neurons, (2) no scaling, (3) deterministic output.</p>
+        <h3>Why scale survivors by 1/(1−p)?</h3>
+        <div class="formula">If p = 0.5  →  half the neurons are zeroed  →  output magnitude halves
+Multiply survivors by 1/(1−0.5) = <span class="hl">2</span>  →  expected output unchanged</div>
+        <p>Reading it: dropping a fraction <span class="var">p</span> of activations shrinks the layer's expected sum by <span class="var">(1−p)</span>. Dividing the survivors by <span class="var">(1−p)</span> restores the expected magnitude, so the next layer sees the same scale during training as it will at test time. Because the scaling is done <em>during training</em>, inference needs no adjustment — hence "inverted" dropout.</p>
+        <div class="callout"><b>Common bug:</b> forgetting <span class="var">model.eval()</span> at test time → dropout stays active → noisy, unreliable predictions.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">13</span>
+        <h2>Dropout as an ensemble</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Each forward pass with dropout uses a <strong>different sub-network</strong>:</p>
+        <ul>
+          <li>With <span class="var">n</span> neurons and <span class="var">p = 0.5</span>, there are <span class="var">2ⁿ</span> possible sub-networks.</li>
+          <li>Training with dropout ≈ training an <strong>exponential number of models simultaneously</strong>.</li>
+          <li>Inference with all neurons active ≈ <strong>averaging</strong> the predictions of all those sub-networks.</li>
+        </ul>
+        <div class="callout"><b>Connection to classical ML:</b> this is the same ensemble principle as <b>Random Forests</b> — but here you get the ensemble <em>for free</em> inside a single network.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">14</span>
+        <h2>Dropout — practical tips</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th>Setting</th><th>Recommendation</th></tr>
+          <tr><td>Hidden layers</td><td>p = 0.5 (good default)</td></tr>
+          <tr><td>Input layer</td><td>p = 0.2 (don't drop too much input)</td></tr>
+          <tr><td>After conv layers</td><td>p = 0.25 or skip entirely</td></tr>
+          <tr><td>With BatchNorm</td><td>usually don't combine</td></tr>
+        </table>
+        <p><strong>Modern notes:</strong></p>
+        <ul>
+          <li><strong>ResNets:</strong> dropout used sparingly — BatchNorm already handles regularization.</li>
+          <li><strong>Transformers:</strong> dropout on attention weights + residual connections.</li>
+          <li><strong>Higher p = more regularization</strong>, but too high → underfitting.</li>
+        </ul>
+        <p><strong>From the slide quiz:</strong> At test time you do <strong>not</strong> drop neurons (all active; dropout is training-only). Dropout helps because (a) it forces <strong>distributed representations</strong> — no co-adaptation, and (b) it acts as an <strong>ensemble</strong> of exponentially many sub-networks.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">15</span>
+        <h2>Early stopping</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Monitor validation loss every epoch. When it hasn't improved for <span class="var">patience</span> epochs → stop training and <strong>restore the best checkpoint</strong>.</p>
+        <ul>
+          <li>Typical <strong>patience = 5–30 epochs</strong>.</li>
+          <li>Almost free — <strong>no extra hyperparameters</strong> to tune beyond patience.</li>
+        </ul>
+        <h3>Why it's implicit regularization</h3>
+        <ul>
+          <li>Weights start <strong>small</strong> (from initialization).</li>
+          <li>Training makes them <strong>larger</strong> over time.</li>
+          <li>Stopping early limits how large the weights can grow — <strong>mathematically a similar effect to L2</strong>.</li>
+        </ul>
+        <div class="callout"><b>Intuition:</b> think of it as limiting the <b>distance traveled in parameter space</b>. The longer you train, the more capacity the model uses → the more it can overfit. Stop early = use less capacity = simpler model.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">16</span>
+        <h2>Data augmentation — free data</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Apply <strong>label-preserving transformations</strong> to the training data to create a larger <em>effective</em> dataset:</p>
+        <ul>
+          <li>A horizontally flipped cat is still a cat.</li>
+          <li>A slightly rotated digit is still the same digit.</li>
+          <li>A cropped photo of a dog is still a dog.</li>
+        </ul>
+        <p>One image → many variants (flip, rotate, crop, color jitter, blur, cutout).</p>
+        <div class="callout"><b>Rule:</b> this should be the <b>first</b> thing you try when overfitting — before dropout, before L2. It's free and almost always helps.</div>
+        <h3>Common augmentations by data type</h3>
+        <ul>
+          <li><strong>Images:</strong> horizontal flip, random crop/resize, rotation (±15°), color jitter, cutout/random erasing, Mixup/CutMix.</li>
+          <li><strong>Text:</strong> synonym replacement, back-translation, random deletion.</li>
+          <li><strong>Audio:</strong> time stretching, pitch shift, noise injection.</li>
+        </ul>
+        <div class="callout"><b>Constraint:</b> augmentations must be <b>label-preserving</b>. Don't flip a "6" vertically — it becomes a "9" and the label is now wrong.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">17</span>
+        <h2>Discussion — already tried dropout=0.5, now what?</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Your model is overfitting and you've already set dropout = 0.5. Options to try next:</p>
+        <ul>
+          <li>More data augmentation</li>
+          <li>Increase weight decay</li>
+          <li>Reduce model size</li>
+          <li>Get more data</li>
+          <li>Lower learning rate</li>
+          <li>Ensemble multiple models</li>
+        </ul>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">18</span>
+        <h2>BatchNorm as a regularizer</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p><span class="keyword">Batch Normalization</span> normalizes each mini-batch's activations to zero mean and unit variance, then applies a learned scale (<span class="var">γ</span>) and shift (<span class="var">β</span>):</p>
+        <div class="formula">x̂ᵢ = (xᵢ − μ_B) / √(σ²_B + ε)   →   yᵢ = <span class="hl">γ</span>·x̂ᵢ + <span class="hl">β</span></div>
+        <p>Its <strong>primary purpose is to stabilize training and allow higher learning rates</strong> — but it also has a regularizing side-effect.</p>
+        <h3>Why it regularizes — the noise mechanism</h3>
+        <ul>
+          <li><span class="var">μ_B</span> and <span class="var">σ²_B</span> are computed from a mini-batch (e.g. 32 samples) — they're <strong>noisy estimates</strong> of the true statistics.</li>
+          <li>Each sample gets slightly different normalization depending on its <strong>batch neighbors</strong>.</li>
+          <li><strong>Smaller batch = noisier statistics = more regularization.</strong></li>
+          <li>At test time it uses deterministic <strong>running averages</strong> — just like dropout switches off.</li>
+          <li>This is why models with BatchNorm often need <em>less</em> dropout.</li>
+        </ul>
+        <div class="callout"><b>Key takeaway:</b> BatchNorm injects randomness during training (from mini-batch noise) → it acts as a <b>mild regularizer</b>. (Full BatchNorm internals are in Module 5.)</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">19</span>
+        <h2>The regularization toolkit &amp; decision framework</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th>Technique</th><th>How it works</th><th>When to use</th></tr>
+          <tr><td>L2 / Weight Decay</td><td>Penalize large weights</td><td>Always (1e-4 to 1e-2)</td></tr>
+          <tr><td>Dropout</td><td>Randomly zero neurons</td><td>Large FC layers (p=0.3–0.5)</td></tr>
+          <tr><td>Early Stopping</td><td>Stop when val loss rises</td><td>Always (safety net)</td></tr>
+          <tr><td>Data Augmentation</td><td>Label-preserving transforms</td><td>Always for images</td></tr>
+          <tr><td>BatchNorm</td><td>Mini-batch noise</td><td>When training is unstable</td></tr>
+        </table>
+        <p>These work together — <strong>combine them</strong>. The recommended order when you spot overfitting:</p>
+        <ul>
+          <li><strong>Step 1 — Data augmentation:</strong> flip/crop/rotate/color jitter. Free diversity from existing data.</li>
+          <li><strong>Step 2 — Weight decay:</strong> AdamW, λ = 10⁻⁴. Penalizes large weights cheaply.</li>
+          <li><strong>Step 3 — Early stopping:</strong> patience = 10–30 epochs. Halt before overfitting deepens.</li>
+          <li><strong>Still overfitting? Step 4 — Dropout</strong> (p = 0.3–0.5), then <strong>Step 5 — more data / smaller model.</strong></li>
+        </ul>
+        <div class="callout"><b>Rule of thumb:</b> try steps 1–3 before reaching for dropout — dropout adds training complexity.</div>
+        <h3>Final-quiz answers from the slides</h3>
+        <ul>
+          <li><strong>Weight decay vs L2 in Adam?</strong> Not equivalent — use AdamW for proper decoupled decay.</li>
+          <li><strong>Train acc 99%, val acc 75% — name 3 fixes:</strong> data augmentation, dropout, weight decay, early stopping, more data, smaller model.</li>
+          <li><strong>Why scale by 1/(1−p)?</strong> To keep the expected output magnitude the same, so inference needs no scaling.</li>
+        </ul>
+      </div></div>
+    </div>
+
+  </section>
+
+  <div class="quiz-head" id="m4q">
+    <div class="eyebrow"><span class="dot"></span> Module 4 · Self-Test</div>
+    <h2>Exam-style MCQs</h2>
+    <p>2 single-correct · 3 multi-select · 2 formula. The longest option is never automatically the answer.</p>
+  </div>
+
+  <div class="scorebar">
+    <div><b id="scoreVal4">0</b><span>correct</span></div>
+    <div><b id="ansVal4">0</b><span>answered</span></div>
+    <div><b id="totVal4">0</b><span>total</span></div>
+  </div>
+
+  <div id="quiz4"></div>
+
+
+  <!-- ======================================================= -->
+  <!-- == MODULE 5 — INIT, NORMALIZATION & DEBUGGING (W3·S2) == -->
+  <!-- ======================================================= -->
+  <div class="modbar" id="m5">
+    <div class="mlabel">Module 5 · Week 3 — Session 2 of 2</div>
+    <h2>Initialization, Normalization &amp; Debugging</h2>
+    <p>Why the same network can die or converge purely from how its weights start: vanishing/exploding gradients, Xavier &amp; He initialization, BatchNorm internals, LayerNorm, and a systematic debugging checklist.</p>
+    <div class="src">// w3s2 · Priyansh Saxena · Scaler School of Technology</div>
+  </div>
+
+  <section class="notes">
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">01</span>
+        <h2>The hook: init decides life or death</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Take two networks with the <strong>same architecture, same data, same optimizer</strong>. The only difference is <strong>how the weights were initialized</strong>:</p>
+        <ul>
+          <li><strong>Network A dies:</strong> loss → NaN after 5 epochs, gradients explode, training is useless.</li>
+          <li><strong>Network B converges:</strong> loss decreases smoothly, gradients flow well, the model learns.</li>
+        </ul>
+        <p>Where Module 4 (regularization) made sure the network doesn't overfit, this session ensures the network can <strong>train at all</strong>. The three questions: how should we initialize weights (Xavier/He)? how do we stabilize activations (BatchNorm/LayerNorm)? how do we diagnose a broken network (debugging)?</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">02</span>
+        <h2>The core problem — gradients are products</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Backprop computes the gradient of an early weight as a <strong>chain of products</strong>:</p>
+        <div class="formula">∂L/∂w₁ = (∂L/∂aₙ) · (∂aₙ/∂aₙ₋₁) · (∂aₙ₋₁/∂aₙ₋₂) ··· (∂a₂/∂w₁)</div>
+        <p>Reading it: each factor is a layer's local derivative. Multiply many of them together and the result is dominated by whether each factor is above or below 1:</p>
+        <div class="formula">If each factor &lt; 1:  0.5 × 0.5 × 0.5 × … → 0   <span class="hl">gradients VANISH</span>
+If each factor &gt; 1:  1.5 × 1.5 × 1.5 × … → ∞   <span class="hl">gradients EXPLODE</span></div>
+        <div class="callout"><b>The telephone game:</b> the message degrades with every relay. A signal that's slightly too weak or too strong per layer becomes catastrophically so after many layers.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">03</span>
+        <h2>Repeated multiplication — the numbers</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th>Factor</th><th>After 10 layers</th><th>After 50 layers</th></tr>
+          <tr><td>0.5</td><td>0.001</td><td>≈ 10⁻¹⁵</td></tr>
+          <tr><td>0.9</td><td>0.35</td><td>0.005</td></tr>
+          <tr><td>1.0</td><td>1.0</td><td>1.0</td></tr>
+          <tr><td>1.1</td><td>2.6</td><td>117</td></tr>
+          <tr><td>1.5</td><td>57.7</td><td>≈ 637,621</td></tr>
+        </table>
+        <div class="callout"><b>Key insight:</b> even <em>slightly</em> away from 1.0, repeated multiplication causes exponential growth or decay. Only a factor of exactly 1.0 stays stable. This is why early networks in the 1990s couldn't go beyond 3–5 layers.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">04</span>
+        <h2>Symptoms in practice — and which is worse</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p><strong>Vanishing gradients:</strong> early layers have near-zero gradients, loss <em>plateaus</em> (doesn't NaN), only the last few layers learn. <strong>Sneaky</strong> — no crash, just no learning.</p>
+        <p><strong>Exploding gradients:</strong> loss jumps to NaN, weights oscillate wildly, usually within the first few epochs. <strong>Dramatic</strong> — easy to detect.</p>
+        <div class="callout"><b>Which is worse?</b> <b>Vanishing</b> — because you might not notice it. At least a NaN loudly tells you something is wrong.</div>
+        <p><strong>From the slide quiz:</strong> all weights set to 0.01 in a 50-layer network → gradients <strong>vanish</strong> (each layer multiplies by a small number, so the product shrinks exponentially). The activation that helps with vanishing gradients is <strong>ReLU</strong> — its derivative is exactly 1 for positive inputs, so there's no squashing.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">05</span>
+        <h2>Why random init fails — preserve variance</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Track the standard deviation of activations layer by layer:</p>
+        <ul>
+          <li><strong>Too small</strong> (e.g. σ = 0.01): activations shrink toward zero → vanish.</li>
+          <li><strong>Too large</strong> (e.g. σ = 1.0): activations grow without bound → explode.</li>
+          <li><strong>Goal:</strong> keep the variance <em>constant</em> across layers.</li>
+        </ul>
+        <h3>The design constraint</h3>
+        <div class="formula">Var(activation at layer l) ≈ Var(activation at layer l−1)</div>
+        <p>For a plain linear layer <span class="var">y = Wx</span> (no activation), the variance propagates as:</p>
+        <div class="formula">Var(y) = n_in × Var(w) × Var(x)
+To keep Var(y) = Var(x):  Var(w) = <span class="hl">1 / n_in</span></div>
+        <p>Reading it: <span class="var">n_in</span> is the number of inputs feeding the layer (fan-in). Each output sums <span class="var">n_in</span> weighted inputs, so the output variance scales with <span class="var">n_in</span>. Setting <span class="var">Var(w) = 1/n_in</span> exactly cancels that growth — the "Goldilocks zone" where signals neither vanish nor explode.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">06</span>
+        <h2>Xavier (Glorot) initialization</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Glorot &amp; Bengio (2010) account for <strong>both</strong> the forward pass (preserve activation variance) and the backward pass (preserve gradient variance):</p>
+        <div class="formula">Var(w) = <span class="hl">2 / (n_in + n_out)</span></div>
+        <p>Reading it: <span class="var">n_in</span> and <span class="var">n_out</span> are the fan-in and fan-out of the layer. Averaging them balances the two directions of variance preservation at once.</p>
+        <ul>
+          <li>Designed for <strong>symmetric activations</strong>: sigmoid, tanh.</li>
+          <li>Breakthrough: it enabled reliably training 5+ layer networks.</li>
+        </ul>
+        <div class="formula">Normal:  w ~ 𝒩(0, 2/(n_in+n_out))
+Uniform: w ~ U[ −√(6/(n_in+n_out)),  +√(6/(n_in+n_out)) ]</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">07</span>
+        <h2>He (Kaiming) initialization</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>The problem with Xavier + ReLU</h3>
+        <p>ReLU sets all negative values to zero → it <strong>kills roughly half the activations</strong>. That halves the variance at every layer, so even with Xavier the activations still vanish.</p>
+        <h3>He et al., 2015 — the fix</h3>
+        <div class="formula">Var(w) = <span class="hl">2 / n_in</span></div>
+        <p>Reading it: this <strong>doubles</strong> the variance compared with the basic <span class="var">1/n_in</span> rule, precisely to compensate for ReLU's "halving effect." It depends only on fan-in (the forward pass).</p>
+        <div class="callout"><b>Result:</b> activations stay stable across 20+ ReLU layers. This is the <b>modern default</b> for almost all deep networks.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">08</span>
+        <h2>When to use which · PyTorch defaults</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th>Activation</th><th>Initialization</th><th>Formula</th></tr>
+          <tr><td>Sigmoid / Tanh</td><td>Xavier (Glorot)</td><td>Var(w) = 2/(n_in+n_out)</td></tr>
+          <tr><td>ReLU / LeakyReLU / ELU</td><td>He (Kaiming)</td><td>Var(w) = 2/n_in</td></tr>
+        </table>
+        <p>Since ~99% of networks use ReLU variants, <strong>He initialization is the modern default</strong>.</p>
+        <div class="callout"><b>Reality check:</b> good init gets you to a reasonable starting point — it does <em>not</em> guarantee convergence. But <b>bad init guarantees failure</b>.</div>
+        <h3>PyTorch already does the right thing</h3>
+        <p><span class="var">nn.Linear</span> and <span class="var">nn.Conv2d</span> default to <strong>Kaiming (He) uniform</strong>, so you rarely need to change it. To override:</p>
+        <div class="formula">nn.init.kaiming_normal_(layer.weight, mode='fan_in')
+nn.init.xavier_normal_(layer.weight)
+nn.init.zeros_(layer.bias)</div>
+        <p>Know <em>why</em> the defaults are good, even if you rarely change them.</p>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">09</span>
+        <h2>Batch Normalization — the idea</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Ioffe &amp; Szegedy (2015): for each mini-batch, normalize activations to zero mean and unit variance, then apply a learned scale and shift:</p>
+        <div class="formula">BN(x) = <span class="hl">γ</span> · (x − μ_B) / √(σ²_B + ε) + <span class="hl">β</span></div>
+        <p>Reading it: <span class="var">μ_B</span>, <span class="var">σ²_B</span> are the batch mean and variance, <span class="var">ε</span> a tiny constant to avoid dividing by zero, and <span class="var">γ</span>/<span class="var">β</span> learnable scale/shift parameters.</p>
+        <p><strong>Why?</strong> As earlier layers update, later layers keep seeing <em>shifting input distributions</em> — the so-called <span class="keyword">internal covariate shift</span>.</p>
+        <div class="callout"><b>Analogy:</b> you're a chef whose ingredients change slightly every day. BatchNorm standardizes the ingredients before you cook, so the recipe stays reliable.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">10</span>
+        <h2>BatchNorm — worked example</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Example with 4 samples, 1 feature, values <span class="var">[2, 4, 6, 8]</span>:</p>
+        <div class="formula">1. Mean:      μ_B = (2+4+6+8)/4 = 5
+2. Variance:  σ²_B = [(2−5)²+(4−5)²+(6−5)²+(8−5)²]/4 = (9+1+1+9)/4 = 5
+3. Normalize: x̂ = (x − 5)/√5 = [−1.34, −0.45, 0.45, 1.34]
+4. Scale/shift (γ=2, β=1):  y = 2·x̂ + 1</div>
+        <div class="callout"><b>Key point:</b> this happens <b>independently per feature</b> (column-wise across the batch). Each feature gets its own μ and σ².</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">11</span>
+        <h2>Why γ and β · train vs eval · placement</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>Why the learnable γ and β?</h3>
+        <p>Forcing every activation to 𝒩(0, 1) might throw away useful information. So the network <strong>learns</strong> the optimal scale (<span class="var">γ</span> = learned std) and shift (<span class="var">β</span> = learned mean). If it learns <span class="var">γ = σ_B</span> and <span class="var">β = μ_B</span>, BN becomes a no-op.</p>
+        <div class="callout"><b>BN can never hurt</b> — at worst it learns to undo itself.</div>
+        <h3>Train vs eval mode</h3>
+        <ul>
+          <li><strong>Training:</strong> use the current batch's <span class="var">μ_B, σ²_B</span> (noisy, different each batch) and update running averages.</li>
+          <li><strong>Inference:</strong> use the <strong>running averages</strong> for a deterministic output — requires <span class="var">model.eval()</span>.</li>
+        </ul>
+        <div class="callout"><b>Common bug #1:</b> forgetting <span class="var">model.eval()</span> → BN uses batch stats from the <em>test</em> data → unreliable predictions. Always call <span class="var">model.eval()</span> before inference.</div>
+        <h3>Where to place BN</h3>
+        <p>Standard pattern: <span class="var">Linear → BatchNorm → ReLU</span>. Normalizing <em>before</em> the activation keeps the inputs to ReLU well-distributed. Tip: use <span class="var">bias=False</span> in the Linear layer before BN — BN's <span class="var">β</span> already provides the shift.</p>
+        <div class="formula">nn.Sequential(nn.Linear(256, 128, bias=False), nn.BatchNorm1d(128), nn.ReLU())</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">12</span>
+        <h2>BatchNorm limitations</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th>Limitation</th><th>Why it matters</th></tr>
+          <tr><td>Batch size = 1</td><td>Can't compute meaningful statistics</td></tr>
+          <tr><td>Small batches</td><td>Noisy estimates → unstable training</td></tr>
+          <tr><td>Variable-length sequences</td><td>Each timestep needs different stats</td></tr>
+          <tr><td>Couples samples</td><td>Output of sample A depends on its batch neighbors</td></tr>
+        </table>
+        <div class="callout"><b>These limitations motivated Layer Normalization.</b></div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">13</span>
+        <h2>BN vs LN &amp; Layer Normalization</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <h3>The axis difference</h3>
+        <ul>
+          <li><strong>BatchNorm:</strong> normalize each <em>feature</em> <strong>across the batch</strong> (needs multiple samples — works column-wise).</li>
+          <li><strong>LayerNorm:</strong> normalize each <em>sample</em> <strong>across its features</strong> (self-contained — works row-wise).</li>
+        </ul>
+        <h3>Layer Normalization (Ba et al., 2016)</h3>
+        <div class="formula">LN(x) = <span class="hl">γ</span> · (x − μ_features) / √(σ²_features + ε) + <span class="hl">β</span></div>
+        <p>Reading it: the mean and variance are computed <em>over the feature dimension of a single sample</em>, not across the batch — so there's no dependence on other samples.</p>
+        <p><strong>Advantages over BN:</strong> works with batch size = 1, works with variable-length sequences, no coupling between samples, and the <strong>same behavior at train and test time</strong>.</p>
+        <div class="callout"><b>Where it's used:</b> virtually all Transformers (BERT, GPT, etc.), because they process variable-length sequences with varying batch sizes.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">14</span>
+        <h2>Gradient checking</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <p>Estimate the gradient numerically with the <strong>central-difference</strong> formula, then compare it to your analytical (backprop) gradient:</p>
+        <div class="formula">∂f/∂x ≈ [ f(x + ε) − f(x − ε) ] / (2ε)      (ε ≈ 10⁻⁵)</div>
+        <p>Reading it: nudge one parameter up and down by a tiny <span class="var">ε</span>, measure how the output changes, and divide by <span class="var">2ε</span>. Then measure agreement with relative error:</p>
+        <div class="formula">relative error = |g_analytical − g_numerical| / max(|g_analytical|, |g_numerical|)</div>
+        <table class="ntable">
+          <tr><th>Relative error</th><th>Verdict</th></tr>
+          <tr><td>&lt; 10⁻⁷</td><td>Excellent</td></tr>
+          <tr><td>&lt; 10⁻⁵</td><td>Acceptable</td></tr>
+          <tr><td>&gt; 10⁻³</td><td>Something is wrong</td></tr>
+        </table>
+        <div class="callout"><b>Caveat:</b> it needs 2 forward passes <em>per parameter</em>, so it's slow — only for debugging, never inside the training loop.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">15</span>
+        <h2>Common failure modes &amp; the ln(k) sanity check</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <table class="ntable">
+          <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+          <tr><td>Loss = ln(classes), stuck</td><td>Not learning at all</td><td>Check data pipeline, loss fn, LR</td></tr>
+          <tr><td>Loss → NaN</td><td>Exploding gradients</td><td>Lower LR, gradient clip, check init</td></tr>
+          <tr><td>Loss plateaus early</td><td>Vanishing gradients</td><td>Check activations, add skip connections</td></tr>
+          <tr><td>Train ↓, val ↑</td><td>Overfitting</td><td>Regularize (Module 4!)</td></tr>
+        </table>
+        <div class="callout"><b>Quick sanity check:</b> for a <em>k</em>-class classifier with random init, the loss should be ≈ <b>ln(k)</b>. Why? At init the model assigns each class probability ≈ 1/k, and cross-entropy of a uniform guess is −ln(1/k) = ln(k). If the starting loss is much higher, something is broken <em>before</em> training even begins.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">16</span>
+        <h2>The debugging checklist (in order)</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <ul>
+          <li><strong>Step 1 — Overfit ONE batch:</strong> take 8 samples and train to zero loss. If this fails, stop and fix it first.</li>
+          <li><strong>Step 2 — Check tensor shapes:</strong> print shapes at every layer. Silent mismatches cause mysterious bugs.</li>
+          <li><strong>Step 3 — Verify loss at init:</strong> for k classes, <span class="var">L₀ ≈ ln(k)</span>. A wrong value means bad init or a bad loss function.</li>
+          <li><strong>Step 4 — Gradient check:</strong> compare numerical vs analytical gradients to catch custom-backward bugs.</li>
+          <li><strong>Step 5 — Small subset:</strong> train on ~100 samples; it should overfit quickly, confirming the pipeline works.</li>
+          <li><strong>Step 6 — Scale up:</strong> add full data, regularization, and tuning — only after steps 1–5 pass.</li>
+        </ul>
+        <div class="callout"><b>Discipline:</b> follow the steps in order. Never skip ahead.</div>
+      </div></div>
+    </div>
+
+    <div class="topic">
+      <div class="topic-head" onclick="toggle(this)">
+        <span class="tnum">17</span>
+        <h2>Recap — three pillars &amp; quick-fire answers</h2>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+      <div class="topic-body"><div class="inner">
+        <ul>
+          <li><strong>1. Initialize right:</strong> Xavier for tanh/sigmoid, He for ReLU.</li>
+          <li><strong>2. Normalize:</strong> BatchNorm for vision, LayerNorm for sequences.</li>
+          <li><strong>3. Debug systematically:</strong> follow the checklist, never skip step 1.</li>
+        </ul>
+        <h3>Quick-fire quiz answers from the slides</h3>
+        <ul>
+          <li><strong>Q1.</strong> 30-layer ReLU net with dead gradients in early layers → fix with <strong>He initialization</strong>.</li>
+          <li><strong>Q2.</strong> <span class="var">model.eval()</span> drops accuracy by 10% → <strong>BN running stats were not properly accumulated</strong> during training.</li>
+          <li><strong>Q3.</strong> Model not learning at all → first step is <strong>overfit one batch</strong>.</li>
+        </ul>
+        <div class="callout"><b>And from Quiz 2:</b> at inference, BatchNorm takes its mean/variance from <b>running averages accumulated during training</b> (not the current batch). LayerNorm is preferred in Transformers because it has <b>no batch dependency</b> — it handles variable-length sequences and even batch size 1.</div>
+      </div></div>
+    </div>
+
+  </section>
+
+  <div class="quiz-head" id="m5q">
+    <div class="eyebrow"><span class="dot"></span> Module 5 · Self-Test</div>
+    <h2>Exam-style MCQs</h2>
+    <p>2 single-correct · 3 multi-select · 2 formula. Compute the numerical ones by hand; the longest option is never the answer.</p>
+  </div>
+
+  <div class="scorebar">
+    <div><b id="scoreVal5">0</b><span>correct</span></div>
+    <div><b id="ansVal5">0</b><span>answered</span></div>
+    <div><b id="totVal5">0</b><span>total</span></div>
+  </div>
+
+  <div id="quiz5"></div>
+
+
+  <!-- ======================================================= -->
+  <!-- ============ QUESTION BANK (Week 3, both PDFs) ========= -->
+  <!-- ======================================================= -->
+  <div class="modbar" id="bank">
+    <div class="mlabel">Question Bank · Week 3</div>
+    <h2>Question Bank — Regularization · Init · Normalization · Debugging</h2>
+    <p>Exam-style practice across both Week 3 sessions: single-correct MCQs, tricky select-all MSQs, descriptive answers, and Python coding (fill-in-the-blank + write-from-scratch). MCQ/MSQ auto-grade; descriptive and coding reveal a model answer.</p>
+    <div class="src">// drawn from w3s1 (regularization) + w3s2 (init/norm/debug)</div>
+  </div>
+
+  <div class="quiz-head" id="bankmcq">
+    <div class="eyebrow"><span class="dot"></span> Part A · Multiple Choice (MCQ)</div>
+    <h2>Single-answer questions</h2>
+    <p>Pick the one best answer. The longest option is never the correct one.</p>
+  </div>
+  <div class="scorebar">
+    <div><b id="scoreValMCQ">0</b><span>correct</span></div>
+    <div><b id="ansValMCQ">0</b><span>answered</span></div>
+    <div><b id="totValMCQ">0</b><span>total</span></div>
+  </div>
+  <div id="bank-mcq"></div>
+
+  <div class="quiz-head" id="bankmsq">
+    <div class="eyebrow"><span class="dot"></span> Part B · Multiple Select (MSQ)</div>
+    <h2>Select-all-that-apply questions</h2>
+    <p>One or more options are correct — you can't solve these by counting. Tap every correct option, then check.</p>
+  </div>
+  <div class="scorebar">
+    <div><b id="scoreValMSQ">0</b><span>correct</span></div>
+    <div><b id="ansValMSQ">0</b><span>answered</span></div>
+    <div><b id="totValMSQ">0</b><span>total</span></div>
+  </div>
+  <div id="bank-msq"></div>
+
+  <div class="quiz-head" id="bankdesc">
+    <div class="eyebrow"><span class="dot"></span> Part C · Descriptive</div>
+    <h2>Written / theory questions</h2>
+    <p>Answer in your own words first, then reveal the model answer to self-check.</p>
+  </div>
+  <div id="bank-desc"></div>
+
+  <div class="quiz-head" id="bankcode">
+    <div class="eyebrow"><span class="dot"></span> Part D · Python Coding</div>
+    <h2>Fill-in-the-blank &amp; write-from-scratch</h2>
+    <p>Some give starter code with blanks to complete; others ask you to write the whole thing. Try it, then reveal the solution.</p>
+  </div>
+  <div id="bank-code"></div>
+
+  <div class="more">
+    <b>5 modules + full question bank loaded.</b><br>
+    Week 3 (both sessions) plus MCQ / MSQ / descriptive / coding practice is in. Send the next lecture PDF for Module 6.
+  </div>
+
+  <footer>// keep going — you've got this</footer>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
